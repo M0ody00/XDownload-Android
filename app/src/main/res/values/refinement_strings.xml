@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="export_title">Export media • MP4 / M4A</string>
+  <string name="export_trim">Trim video to MP4</string>
+  <string name="export_aac">Extract AAC audio to M4A</string>
+  <string name="export_mp3">Extract MP3 audio</string>
+  <string name="export_keep">Keep this screen open during export. The original file is not changed.</string>
+  <string name="export_save">Save exported file</string>
+  <string name="export_invalid">Enter valid start and end times.</string>
+  <string name="export_busy">Exporting…</string>
+  <string name="export_ready">Export ready. Choose where to save.</string>
+  <string name="export_encoding">Encoding MP3…</string>
+  <string name="export_mp3_ready">MP3 ready — choose where to save</string>
+  <string name="export_saved">Saved</string>
+  <string name="export_error">Export failed: %1$s</string>
+  <string name="play_buffering">Preparing media…</string>
+  <string name="play_ready">Media ready • Ready</string>
+  <string name="play_ended">Playback ended</string>
+  <string name="play_active">Playing</string>
+  <string name="play_paused">Paused</string>
+  <string name="play_error">Playback failed: %1$s</string>
+  <string name="network_title">Network • discovering nearby shares</string>
+  <string name="network_refresh">Refresh / Browse network</string>
+  <string name="network_unavailable">Network engine unavailable: %1$s</string>
+  <string name="network_discover">Discovering SMB / UPnP / DLNA on local Wi-Fi…</string>
+  <string name="network_browsing">Browsing %1$s</string>
+  <string name="network_count">%1$d items • refresh if needed</string>
+  <string name="network_error">Browse failed: %1$s</string>
+  <string name="vlc_title">LibVLC • Software</string>
+  <string name="vlc_empty">No media</string>
+  <string name="vlc_open_error">LibVLC: media could not be opened</string>
+  <string name="vlc_progress">%1$s • VLC   %2$d / %3$d s</string>
+  <string name="vlc_unavailable">LibVLC unavailable: %1$s</string>
+  <string name="vlc_error">VLC: %1$s</string>
+</resources>

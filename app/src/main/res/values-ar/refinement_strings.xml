@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="export_title">تصدير الوسائط • MP4 / M4A</string>
+  <string name="export_trim">قص الفيديو إلى MP4</string>
+  <string name="export_aac">استخراج صوت AAC إلى M4A</string>
+  <string name="export_mp3">استخراج صوت MP3</string>
+  <string name="export_keep">أبقِ هذه الشاشة مفتوحة أثناء التصدير. لن يتغير الملف الأصلي.</string>
+  <string name="export_save">حفظ الملف المصدّر</string>
+  <string name="export_invalid">أدخل وقت بداية ونهاية صحيحين.</string>
+  <string name="export_busy">جارٍ التصدير…</string>
+  <string name="export_ready">التصدير جاهز. اختر مكان الحفظ.</string>
+  <string name="export_encoding">جارٍ ترميز MP3…</string>
+  <string name="export_mp3_ready">ملف MP3 جاهز — اختر مكان الحفظ</string>
+  <string name="export_saved">تم الحفظ</string>
+  <string name="export_error">فشل التصدير: %1$s</string>
+  <string name="play_buffering">جارٍ تجهيز الملف…</string>
+  <string name="play_ready">الملف جاهز • Ready</string>
+  <string name="play_ended">انتهى التشغيل</string>
+  <string name="play_active">جارٍ التشغيل</string>
+  <string name="play_paused">متوقف مؤقتًا</string>
+  <string name="play_error">تعذّر التشغيل: %1$s</string>
+  <string name="network_title">الشبكة • اكتشاف المشاركات القريبة</string>
+  <string name="network_refresh">تحديث / تصفح الشبكة</string>
+  <string name="network_unavailable">محرك الشبكة غير متاح: %1$s</string>
+  <string name="network_discover">جارٍ اكتشاف SMB / UPnP / DLNA على الشبكة المحلية…</string>
+  <string name="network_browsing">تصفح %1$s</string>
+  <string name="network_count">%1$d عناصر • حدّث عند الحاجة</string>
+  <string name="network_error">فشل التصفح: %1$s</string>
+  <string name="vlc_title">LibVLC • برمجي</string>
+  <string name="vlc_empty">لا توجد وسائط</string>
+  <string name="vlc_open_error">LibVLC: تعذّر فتح الوسائط</string>
+  <string name="vlc_progress">%1$s • VLC   %2$d / %3$d ث</string>
+  <string name="vlc_unavailable">LibVLC غير متاح: %1$s</string>
+  <string name="vlc_error">VLC: %1$s</string>
+</resources>

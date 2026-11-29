@@ -47,7 +47,7 @@ jobs:
           exit "$result"
       - name: Preserve lint diagnostics
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: lint-diagnostics
           path: |
@@ -88,12 +88,12 @@ jobs:
           diff <(grep "certificate SHA-256 digest:" phone/certificate.txt) <(grep "certificate SHA-256 digest:" candidate/certificate.txt)
           sha256sum phone/*.apk
           ls -lh phone/*.apk
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: arm64-build-candidate
           path: phone/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: player-test-candidate
           path: candidate/
@@ -107,7 +107,7 @@ jobs:
       matrix:
         api: [30, 35]
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: player-test-candidate
           path: candidate
@@ -140,7 +140,7 @@ jobs:
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect
           disable-animations: true
           script: bash /tmp/player-test.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: player-playback-api-${{ matrix.api }}
@@ -150,21 +150,21 @@ jobs:
     needs: [build, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: player-test-candidate
           path: candidate
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: XPlayer-Pro-4.0-REFINEMENT-CANDIDATE-EMULATOR-TESTED
           path: candidate/XPlayer-Pro.apk
           if-no-files-found: error
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: arm64-build-candidate
           path: phone
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: XPlayer-Pro-4.0-REFINEMENT-CANDIDATE-ARM64-DEVICE-TEST-REQUIRED
           path: phone/XPlayer-Pro-ARM64.apk

@@ -17,8 +17,8 @@ import java.util.concurrent.*;
  static final String COMPAT_CHANNEL="xplayer.playback.compat.v1";
  static boolean compatDefault(){return Build.VERSION.SDK_INT==30&&("oppo".equalsIgnoreCase(Build.MANUFACTURER)||"oppo".equalsIgnoreCase(Build.BRAND));}
  static final String CHANNEL="xplayer.media.playback.v2";
- static NowPlaying current(){return owner!=null&&!owner.released?owner:null;}
- private static NowPlaying owner;
+ static NowPlaying current(){NowPlaying value=owner.get();return value!=null&&!value.released?value:null;}
+ private static java.lang.ref.WeakReference<NowPlaying> owner=new java.lang.ref.WeakReference<>(null);
  interface Controls {
   void play();void pause();void previous();void next();void seek(long pos);void close();
  }
@@ -39,7 +39,7 @@ import java.util.concurrent.*;
  private Bitmap artwork,placeholder;
  private Future<?> artworkTask;
  NowPlaying(Activity activity, Controls controls){
-  if(owner!=null)owner.release();
+  NowPlaying previous=current();if(previous!=null)previous.release();
   this.activity=activity;this.controls=controls;manager=(NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
   prefix=activity.getPackageName()+".PLAYER."+SystemClock.elapsedRealtimeNanos()+".";
   if(Build.VERSION.SDK_INT>=26){NotificationChannel channel=new NotificationChannel(CHANNEL,"Now playing",NotificationManager.IMPORTANCE_DEFAULT);channel.setDescription("Playback controls for video and audio");channel.setSound(null,null);channel.enableVibration(false);channel.setShowBadge(false);channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);manager.createNotificationChannel(channel);NotificationChannel fallback=new NotificationChannel(COMPAT_CHANNEL,"Playback controls (compatibility)",NotificationManager.IMPORTANCE_DEFAULT);fallback.setDescription("Alternative controls for devices that hide media cards");fallback.setSound(null,null);fallback.enableVibration(false);fallback.setShowBadge(false);fallback.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);manager.createNotificationChannel(fallback);}
@@ -55,7 +55,7 @@ import java.util.concurrent.*;
   },handler);
   receiver=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){if(released||i.getAction()==null||!i.getAction().startsWith(prefix))return;switch(i.getAction().substring(prefix.length())){case "play":controls.play();break;case "pause":controls.pause();break;case "previous":if(canPrev)controls.previous();break;case "next":if(canNext)controls.next();break;case "close":controls.close();break;}}};
   IntentFilter filter=new IntentFilter();for(String action:new String[]{"play","pause","previous","next","close"})filter.addAction(prefix+action);
-  String permission=activity.getPackageName()+".MEDIA_CONTROL";if(Build.VERSION.SDK_INT>=33)activity.registerReceiver(receiver,filter,permission,handler,Context.RECEIVER_NOT_EXPORTED);else activity.registerReceiver(receiver,filter,permission,handler);registered=true;owner=this;
+  String permission=activity.getPackageName()+".MEDIA_CONTROL";if(Build.VERSION.SDK_INT>=33)activity.registerReceiver(receiver,filter,permission,handler,Context.RECEIVER_NOT_EXPORTED);else activity.registerReceiver(receiver,filter,permission,handler);registered=true;owner=new java.lang.ref.WeakReference<>(this);
   placeholder=Bitmap.createBitmap(128,128,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(placeholder);canvas.drawColor(0xff203c58);Ui.Glyph glyph=new Ui.Glyph("play",0xffdcecff);glyph.setBounds(38,34,90,94);glyph.draw(canvas);artwork=placeholder;
  }
  private PendingIntent action(String name,int code){Intent i=new Intent(prefix+name).setPackage(activity.getPackageName());return PendingIntent.getBroadcast(activity,code,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
@@ -103,5 +103,5 @@ import java.util.concurrent.*;
  MediaSession.Token token(){return session.getSessionToken();}
  // MediaSession notifications are exempt from POST_NOTIFICATIONS by Android design.
  @android.annotation.SuppressLint("MissingPermission") private void publishMediaStyle(){manager.notify(ID,buildNotification());}
- void release(){if(released)return;released=true;handler.removeCallbacksAndMessages(null);if(artworkTask!=null)artworkTask.cancel(true);io.shutdownNow();if(registered){try{activity.unregisterReceiver(receiver);}catch(Exception ignored){}registered=false;}session.setActive(false);session.release();if(owner==this){owner=null;activity.stopService(new Intent(activity,MediaNotificationService.class));manager.cancel(ID);manager.cancel(COMPAT_ID);}}
+ void release(){if(released)return;released=true;handler.removeCallbacksAndMessages(null);if(artworkTask!=null)artworkTask.cancel(true);io.shutdownNow();if(registered){try{activity.unregisterReceiver(receiver);}catch(Exception ignored){}registered=false;}session.setActive(false);session.release();if(owner.get()==this){owner.clear();activity.stopService(new Intent(activity,MediaNotificationService.class));manager.cancel(ID);manager.cancel(COMPAT_ID);}}
 }
