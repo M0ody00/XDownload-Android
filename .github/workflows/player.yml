@@ -1,4 +1,4 @@
-name: Build and test X Player Pro 4.0 refinement candidate
+name: Build and test X Player Pro Media Intelligence candidate
 on:
   push:
     branches: [x-player-pro]
@@ -131,7 +131,7 @@ jobs:
       matrix:
         api: [30, 35]
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v6
         with:
           name: player-test-candidate
           path: candidate
@@ -176,7 +176,7 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v6
         with:
           name: player-test-candidate
           path: candidate
@@ -186,7 +186,7 @@ jobs:
           path: candidate/XPlayer-Pro.apk
           if-no-files-found: error
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v6
         with:
           name: arm64-build-candidate
           path: phone
