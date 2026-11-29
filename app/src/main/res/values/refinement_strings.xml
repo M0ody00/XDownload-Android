@@ -24,7 +24,7 @@
   <string name="network_unavailable">Network engine unavailable: %1$s</string>
   <string name="network_discover">Discovering SMB / UPnP / DLNA on local Wi-Fi…</string>
   <string name="network_browsing">Browsing %1$s</string>
-  <string name="network_count">%1$d items • refresh if needed</string>
+  <plurals name="network_count"><item quantity="one">%1$d item • refresh if needed</item><item quantity="other">%1$d items • refresh if needed</item></plurals>
   <string name="network_error">Browse failed: %1$s</string>
   <string name="vlc_title">LibVLC • Software</string>
   <string name="vlc_empty">No media</string>

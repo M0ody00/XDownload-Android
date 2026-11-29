@@ -8,7 +8,9 @@ import android.view.*;
 import android.widget.*;
 final class Ui{
  static final int BLACK=0xff000000,PANEL=0xff17191c,WHITE=0xfff4f4f5,MUTED=0xffa7a9af,BLUE=0xff438ee9;
- static String localized(Context c,int id,Object... args){android.content.res.Configuration config=new android.content.res.Configuration(c.getResources().getConfiguration());config.setLocale(ProPrefs.number(c,"language",0)==1?java.util.Locale.ENGLISH:new java.util.Locale("ar"));return c.createConfigurationContext(config).getString(id,args);}
+ private static Context languageContext(Context c){android.content.res.Configuration config=new android.content.res.Configuration(c.getResources().getConfiguration());config.setLocale(ProPrefs.number(c,"language",0)==1?java.util.Locale.ENGLISH:new java.util.Locale("ar"));return c.createConfigurationContext(config);}
+ static String localized(Context c,int id,Object... args){return languageContext(c).getString(id,args);}
+ static String localizedQuantity(Context c,int id,int count){return languageContext(c).getResources().getQuantityString(id,count,count);}
  static int dp(Context c,int n){return Math.round(n*c.getResources().getDisplayMetrics().density);}
  static GradientDrawable shape(Context c,int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(c,radius));return d;}
  static TextView text(Context c,String s,int sp,int color){TextView t=new TextView(c);t.setText(s);t.setTextSize(sp);t.setTextColor(color);return t;}

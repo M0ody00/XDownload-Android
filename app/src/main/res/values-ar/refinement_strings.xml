@@ -24,7 +24,7 @@
   <string name="network_unavailable">محرك الشبكة غير متاح: %1$s</string>
   <string name="network_discover">جارٍ اكتشاف SMB / UPnP / DLNA على الشبكة المحلية…</string>
   <string name="network_browsing">تصفح %1$s</string>
-  <string name="network_count">%1$d عناصر • حدّث عند الحاجة</string>
+  <plurals name="network_count"><item quantity="zero">%1$d عنصر • حدّث عند الحاجة</item><item quantity="one">%1$d عنصر • حدّث عند الحاجة</item><item quantity="two">%1$d عنصران • حدّث عند الحاجة</item><item quantity="few">%1$d عناصر • حدّث عند الحاجة</item><item quantity="many">%1$d عنصرًا • حدّث عند الحاجة</item><item quantity="other">%1$d عنصر • حدّث عند الحاجة</item></plurals>
   <string name="network_error">فشل التصفح: %1$s</string>
   <string name="vlc_title">LibVLC • برمجي</string>
   <string name="vlc_empty">لا توجد وسائط</string>
