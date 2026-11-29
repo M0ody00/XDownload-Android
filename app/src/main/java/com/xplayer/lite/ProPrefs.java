@@ -5,9 +5,9 @@ import android.net.Uri;
 import org.json.JSONArray;
 import java.util.*;
 final class ProPrefs {
- static SharedPreferences get(Context c){return c.getSharedPreferences("pro_settings",Context.MODE_PRIVATE);}
- static boolean flag(Context c,String k,boolean fallback){return get(c).getBoolean(k,fallback);}
- static int number(Context c,String k,int fallback){return get(c).getInt(k,fallback);}
+ static SharedPreferences get(Context c){SharedPreferences p=c.getSharedPreferences("pro_settings",Context.MODE_PRIVATE);if(!p.getBoolean("native_notice_v17",false))p.edit().putBoolean("compat_notification",false).putBoolean("native_notice_v17",true).apply();return p;}
+ static boolean flag(Context c,String k,boolean fallback){try{return get(c).getBoolean(k,fallback);}catch(ClassCastException ex){return fallback;}}
+ static int number(Context c,String k,int fallback){try{return get(c).getInt(k,fallback);}catch(ClassCastException ex){return fallback;}}
  static ArrayList<String> list(Context c,String k){ArrayList<String> a=new ArrayList<>();try{JSONArray j=new JSONArray(get(c).getString(k,"[]"));for(int i=0;i<j.length();i++)a.add(j.getString(i));}catch(Exception ignored){}return a;}
  static void save(Context c,String k,Collection<String> a){get(c).edit().putString(k,new JSONArray(a).toString()).apply();}
  static boolean favorite(Context c,Uri u){return list(c,"favorites").contains(u.toString());}
@@ -21,7 +21,7 @@ final class ProPrefs {
  static void playlistRemove(Context c,String name,Uri uri){ArrayList<String> a=list(c,playlistKey(name));a.remove(uri.toString());save(c,playlistKey(name),a);}
  static int accent(Context c){int[] colors={0xff44e7b2,0xff63a8ff,0xffd5a7ff,0xffffb85b};return colors[Math.max(0,Math.min(3,number(c,"accent",0)))];}
  static String label(Context c,String arabic,String english){return number(c,"language",0)==1?english:arabic;}
- static String string(Context c,String k,String def){return get(c).getString(k,def);}
+ static String string(Context c,String k,String def){try{return get(c).getString(k,def);}catch(ClassCastException ex){return def;}}
  static int backgroundMode(Context c){return number(c,"background_mode",3);}
  static boolean backgroundAllowed(int mode,boolean audio){return mode==3||(mode==2&&audio);}
  static final String[] TOOL_IDS={"audio","speed","background","repeat","eq","night","shuffle","mute","sleep","ab","mirror","flip","snapshot","rotate","pip","subtitle","ratio","customize"};

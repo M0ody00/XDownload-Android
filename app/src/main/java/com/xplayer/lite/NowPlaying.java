@@ -15,7 +15,7 @@ import java.util.concurrent.*;
  final class NowPlaying {
  static final int ID=7401, COMPAT_ID=7402;
  static final String COMPAT_CHANNEL="xplayer.playback.compat.v1";
- static boolean compatDefault(){return Build.VERSION.SDK_INT==30&&("oppo".equalsIgnoreCase(Build.MANUFACTURER)||"oppo".equalsIgnoreCase(Build.BRAND));}
+ static boolean compatDefault(){return false;}
  static final String CHANNEL="xplayer.media.playback.v2";
  static NowPlaying current(){NowPlaying value=owner.get();return value!=null&&!value.released?value:null;}
  private static java.lang.ref.WeakReference<NowPlaying> owner=new java.lang.ref.WeakReference<>(null);
@@ -71,7 +71,7 @@ import java.util.concurrent.*;
   session.setPlaybackState(new PlaybackState.Builder().setActions(actions).setState(isPlaying?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,Math.max(0,pos),isPlaying?speed:0f,SystemClock.elapsedRealtime()).build());
   if(!session.isActive())session.setActive(true);
   if(changed)publish();long now=SystemClock.elapsedRealtime();if(isPlaying&&(!serviceRequested||!MediaNotificationService.foreground&&now-lastServiceRequest>3000)){serviceRequested=true;lastServiceRequest=now;try{activity.startService(new Intent(activity,MediaNotificationService.class));}catch(RuntimeException e){serviceRequested=false;android.util.Log.w("XPlayer","Media service start rejected",e);}}
- if(ProPrefs.flag(activity,"compat_notification",compatDefault())){if(changed||lastCompat==0||playing&&now-lastCompat>=2000)publishCompatibility();}else if(lastCompat!=0){manager.cancel(COMPAT_ID);lastCompat=0;}
+ if(ProPrefs.flag(activity,"compat_notification",compatDefault())){if(changed||lastCompat==0||playing&&now-lastCompat>=2000)publishCompatibility();}else {if(lastCompat!=0)lastCompat=0;manager.cancel(COMPAT_ID);}
  }
  private void metadata(){MediaMetadata.Builder m=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title).putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE,title).putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,artwork).putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON,artwork).putString(MediaMetadata.METADATA_KEY_ARTIST,artist.isEmpty()?"X Player Pro":artist).putString(MediaMetadata.METADATA_KEY_ALBUM,album);if(duration>0)m.putLong(MediaMetadata.METADATA_KEY_DURATION,duration);session.setMetadata(m.build());}
  private void loadArt(Uri source){if(!"content".equals(source.getScheme())&&!"file".equals(source.getScheme()))return;try{artworkTask=io.submit(()->{NotificationVisual.Info info=NotificationVisual.load(activity.getApplicationContext(),source);if(!Thread.currentThread().isInterrupted())handler.post(()->{if(!released&&source.equals(uri)){if(info.art!=null)artwork=info.art;artist=info.artist;album=info.album;metadata();publish();if(ProPrefs.flag(activity,"compat_notification",compatDefault()))publishCompatibility();}});});}catch(RejectedExecutionException ignored){}}
