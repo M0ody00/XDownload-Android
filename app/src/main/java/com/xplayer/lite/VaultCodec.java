@@ -1,0 +1,14 @@
+package com.xplayer.lite;
+import java.io.*;
+import java.security.*;
+import javax.crypto.*;
+import javax.crypto.spec.GCMParameterSpec;
+/** Authenticated bounded records. Random file ID and index bind every record, including EOF. */
+final class VaultCodec {
+ static final int CHUNK=262144;private static final int MAGIC=0x58564c31;
+ private static byte[] aad(byte[] id,int index,int length){return java.nio.ByteBuffer.allocate(24).put(id).putInt(index).putInt(length).array();}
+ private static void writeRecord(DataOutputStream out,SecretKey key,byte[] id,int index,byte[] buffer,int n)throws Exception{Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.ENCRYPT_MODE,key);cipher.updateAAD(aad(id,index,n));byte[] encrypted=cipher.doFinal(buffer,0,n);byte[] iv=cipher.getIV();if(iv.length!=12)throw new GeneralSecurityException("Unexpected IV");out.writeInt(n);out.write(iv);out.write(encrypted);}
+ static void encrypt(InputStream source,OutputStream dest,SecretKey key,String name)throws Exception{byte[] id=new byte[16];new SecureRandom().nextBytes(id);DataOutputStream out=new DataOutputStream(new BufferedOutputStream(dest));out.writeInt(MAGIC);out.write(id);byte[] metadata=name.getBytes(java.nio.charset.StandardCharsets.UTF_8);if(metadata.length<1||metadata.length>4096)metadata="media".getBytes(java.nio.charset.StandardCharsets.UTF_8);writeRecord(out,key,id,0,metadata,metadata.length);byte[] chunk=new byte[CHUNK];int n,index=1;while((n=source.read(chunk))!=-1){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();if(n==0)continue;if(index==Integer.MAX_VALUE)throw new IOException("File too large");writeRecord(out,key,id,index++,chunk,n);}writeRecord(out,key,id,index,new byte[0],0);out.flush();}
+ private static byte[] record(DataInputStream in,SecretKey key,byte[] id,int index)throws Exception{int n=in.readInt();if(n<0||n>CHUNK)throw new IOException("Invalid vault block");byte[] iv=new byte[12],encrypted=new byte[n+16];in.readFully(iv);in.readFully(encrypted);Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.DECRYPT_MODE,key,new GCMParameterSpec(128,iv));cipher.updateAAD(aad(id,index,n));return cipher.doFinal(encrypted);}
+ static String decrypt(InputStream source,OutputStream output,SecretKey key,boolean onlyName)throws Exception{DataInputStream in=new DataInputStream(new BufferedInputStream(source));if(in.readInt()!=MAGIC)throw new IOException("Invalid vault header");byte[] id=new byte[16];in.readFully(id);String name=new String(record(in,key,id,0),java.nio.charset.StandardCharsets.UTF_8);if(onlyName)return name;int index=1;while(true){if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();if(index==Integer.MAX_VALUE)throw new IOException("File too large");byte[] chunk=record(in,key,id,index++);if(chunk.length==0){if(in.read()!=-1)throw new IOException("Unexpected trailing data");break;}if(output!=null)output.write(chunk);}return name;}
+}
