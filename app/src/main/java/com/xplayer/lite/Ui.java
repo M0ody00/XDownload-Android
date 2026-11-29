@@ -18,7 +18,7 @@ final class Ui{
  final String kind;final int color;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);Glyph(String k,int c){kind=k;color=c;}
  void line(Canvas c,float x,float y,float X,float Y){c.drawLine(x,y,X,Y,p);}
  void path(Canvas c,float... xy){Path a=new Path();a.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)a.lineTo(xy[i],xy[i+1]);c.drawPath(a,p);}
- public void draw(Canvas c){c.save();Rect b=getBounds();c.translate(b.left,b.top);c.scale(b.width()/24f,b.height()/24f);p.setColor(color);p.setStrokeWidth(1.8f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
+ public void draw(Canvas c){c.save();Rect b=getBounds();float scale=Math.min(b.width(),b.height())/24f;c.translate(b.exactCenterX()-12*scale,b.exactCenterY()-12*scale);c.scale(scale,scale);p.setColor(color);p.setStrokeWidth(1.8f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
  switch(kind){
  case "folder":p.setStyle(Paint.Style.FILL);Path f=new Path();f.moveTo(2,5);f.quadTo(2,3,4,3);f.lineTo(9,3);f.lineTo(12,6);f.lineTo(21,6);f.quadTo(23,6,23,8);f.lineTo(23,19);f.quadTo(23,21,21,21);f.lineTo(4,21);f.quadTo(2,21,2,19);f.close();c.drawPath(f,p);break;
  case "search":c.drawCircle(10,10,6,p);line(c,14.5f,14.5f,21,21);break;

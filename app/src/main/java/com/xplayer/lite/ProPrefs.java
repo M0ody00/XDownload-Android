@@ -22,6 +22,7 @@ final class ProPrefs {
  static int accent(Context c){int[] colors={0xff44e7b2,0xff63a8ff,0xffd5a7ff,0xffffb85b};return colors[Math.max(0,Math.min(3,number(c,"accent",0)))];}
  static String label(Context c,String arabic,String english){return number(c,"language",0)==1?english:arabic;}
  static String string(Context c,String k,String def){return get(c).getString(k,def);}
+ static int backgroundMode(Context c){return number(c,"background_mode",3);}
  static boolean backgroundAllowed(int mode,boolean audio){return mode==3||(mode==2&&audio);}
  static final String[] TOOL_IDS={"audio","speed","background","repeat","eq","night","shuffle","mute","sleep","ab","mirror","flip","snapshot","rotate","pip","subtitle","ratio","customize"};
  static final String[] TOOL_EN={"Audio track","Speed","Background","Repeat","Equalizer","Night mode","Shuffle","Mute","Sleep timer","A–B repeat","Mirror","Vertical flip","Screenshot","Rotation","Pop-up","Subtitle","Aspect ratio","Customize"};

@@ -26,7 +26,7 @@ public class LibraryActivity extends Activity {
     static final int VIDEO=0,AUDIO=1,ALL=2;
     private final ExecutorService scanner=Executors.newSingleThreadExecutor();
     private final ExecutorService thumbnails=new ThreadPoolExecutor(2,2,0L,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<Runnable>(40),new ThreadPoolExecutor.DiscardOldestPolicy());
-    private final LruCache<String,Bitmap> cache=new LruCache<String,Bitmap>(4*1024*1024){@Override protected int sizeOf(String k,Bitmap b){return b.getByteCount();}};
+    private final LruCache<String,Bitmap> cache=new LruCache<String,Bitmap>(Math.max(2*1024*1024,Math.min(12*1024*1024,(int)(Runtime.getRuntime().maxMemory()/32)))){@Override protected int sizeOf(String k,Bitmap b){return b.getByteCount();}};
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ArrayList<Media> items=new ArrayList<>();
     private final ArrayList<Row> rows=new ArrayList<>();
@@ -155,7 +155,7 @@ public class LibraryActivity extends Activity {
         final ArrayList<String> trees=ProPrefs.list(this,"scan_trees");if(!canRead()&&trees.isEmpty()){generation++;items.clear();render();summary.setText("اسمح بالوصول لفحص مكتبة الهاتف، أو افتح ملفًا يدويًا.");return;}
         final int id=++generation;final boolean video=canVideo(),audio=canAudio();summary.setText("جارٍ فحص ملفات الهاتف…");
         scanner.execute(()->{ArrayList<Media> result=new ArrayList<>();boolean error=false;if(video)error|=!query(true,result);if(audio)error|=!query(false,result);for(String tree:trees)TreeScanner.scan(this,Uri.parse(tree),result);final boolean failed=error;
-            runOnUiThread(()->{if(dead||id!=generation)return;items.clear();items.addAll(result);render();if(failed)summary.append(" • بعض الملفات غير متاحة");});});
+            runOnUiThread(()->{if(dead||id!=generation)return;items.clear();java.util.LinkedHashMap<Uri,Media> unique=new java.util.LinkedHashMap<>();for(Media media:result)if(!unique.containsKey(media.uri))unique.put(media.uri,media);items.addAll(unique.values());render();if(failed)summary.append(" • بعض الملفات غير متاحة");});});
     }
     private boolean query(boolean video,ArrayList<Media> out){
         Uri collection=video?MediaStore.Video.Media.EXTERNAL_CONTENT_URI:MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
