@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 @RunWith(AndroidJUnit4.class)
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public class PlaybackTest {
     @Test public void mp4Video() throws Exception {play("sample.mp4",true);}
     @Test public void mkvVideo() throws Exception {play("sample.mkv",true);}

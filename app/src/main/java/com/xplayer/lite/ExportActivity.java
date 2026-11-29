@@ -8,6 +8,7 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.transformer.*;
 import java.io.*;
 import java.util.concurrent.*;
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public class ExportActivity extends Activity {
  private Transformer transformer;private Uri source;private File temp;private TextView status;private Button trim,extract,save;private boolean busy=false,ready=false;private boolean copying=false;private volatile boolean dead=false;private boolean audio=false,mp3=false;private Button mp3Button;
  private final ExecutorService io=Executors.newSingleThreadExecutor();

@@ -10,6 +10,7 @@ import static org.junit.Assert.*;
 import java.io.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 @RunWith(AndroidJUnit4.class)
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public class AdvancedTest{
  private Context app(){return InstrumentationRegistry.getInstrumentation().getTargetContext();}
  private File sample(String name)throws Exception{File f=new File(app().getCacheDir(),"advanced-"+name);try(InputStream in=InstrumentationRegistry.getInstrumentation().getContext().getAssets().open(name);OutputStream out=new FileOutputStream(f)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}return f;}

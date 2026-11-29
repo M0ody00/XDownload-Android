@@ -37,7 +37,23 @@ jobs:
           ffmpeg -hide_banner -loglevel error -y -i "$D/sample.mp4" -vn -c:a pcm_s16le "$D/sample.wav"
       - run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace --warning-mode all
       - name: Android Lint report (retains findings)
-        run: gradle --no-daemon :app:lintDebug --warning-mode all
+        run: |
+          set +e
+          gradle --no-daemon :app:lintDebug --warning-mode all
+          result=$?
+          set -e
+          report=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if [ -f "$report" ]; then cat "$report"; else find app/build -name 'lint-results*.txt' -exec cat {} \;; fi
+          exit "$result"
+      - name: Preserve lint diagnostics
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: lint-diagnostics
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if-no-files-found: warn
       - name: Verify APK
         run: |
           set -e

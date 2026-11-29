@@ -21,6 +21,7 @@ import android.widget.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public class LibraryActivity extends Activity {
     private static final int BG=Ui.BLACK,PANEL=Ui.PANEL,INK=Ui.WHITE,MUTED=Ui.MUTED,ACCENT=Ui.BLUE;
     static final int VIDEO=0,AUDIO=1,ALL=2;
@@ -91,7 +92,7 @@ public class LibraryActivity extends Activity {
         permission=btn(tr("السماح بالوصول إلى الوسائط","Allow media access"));root.addView(permission,new LinearLayout.LayoutParams(-1,dp(48)));permission.setOnClickListener(v->requestAccess(false));
         summary=text("",12,MUTED);summary.setPadding(dp(16),dp(2),dp(16),dp(4));root.addView(summary);summary.setVisibility(View.GONE);
         contentFrame=new FrameLayout(this);root.addView(contentFrame,new LinearLayout.LayoutParams(-1,0,1));
-        list=new GridView(this);list.setNumColumns(1);list.setVerticalSpacing(dp(2));list.setHorizontalSpacing(dp(8));list.setPadding(dp(10),0,dp(10),dp(64));list.setClipToPadding(false);list.setId(0x12340001);adapter=new RowAdapter();list.setAdapter(adapter);contentFrame.addView(list,new FrameLayout.LayoutParams(-1,-1));
+        list=new GridView(this);list.setNumColumns(1);list.setVerticalSpacing(dp(2));list.setHorizontalSpacing(dp(8));list.setPadding(dp(10),0,dp(10),dp(64));list.setClipToPadding(false);list.setId(R.id.media_grid);adapter=new RowAdapter();list.setAdapter(adapter);contentFrame.addView(list,new FrameLayout.LayoutParams(-1,-1));
         list.setOnItemClickListener((parent,v,pos,id)->{if(pos>=rows.size())return;Row r=rows.get(pos);if(r.media==null){folder=r.key;scrollLast=true;search.setText("");render();}else launch(r.media);});
         list.setOnItemLongClickListener((parent,v,pos,id)->{if(pos>=rows.size())return false;Row r=rows.get(pos);if(r.media==null)folderMenu(r);else details(r.media);return true;});
         resumeIcon=Ui.action(this,"play",tr("استكمال المشاهدة","Resume playback"),Color.WHITE,()->resumeRecent());resumeIcon.setBackground(Ui.shape(this,Ui.BLUE,32));FrameLayout.LayoutParams fp=new FrameLayout.LayoutParams(dp(56),dp(56),Gravity.BOTTOM|Gravity.RIGHT);fp.setMargins(0,0,dp(16),dp(14));contentFrame.addView(resumeIcon,fp);

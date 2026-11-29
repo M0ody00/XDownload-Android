@@ -8,6 +8,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public class ProTest {
  @Test public void backgroundDefaultsToAllMediaWithoutOverridingExplicitChoice(){Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();android.content.SharedPreferences pref=ProPrefs.get(c);boolean had=pref.contains("background_mode");int old=pref.getInt("background_mode",3);try{pref.edit().remove("background_mode").commit();assertEquals(3,ProPrefs.backgroundMode(c));assertTrue(ProPrefs.backgroundAllowed(ProPrefs.backgroundMode(c),false));pref.edit().putInt("background_mode",0).commit();assertFalse(ProPrefs.backgroundAllowed(ProPrefs.backgroundMode(c),true));}finally{if(had)pref.edit().putInt("background_mode",old).commit();else pref.edit().remove("background_mode").commit();}}
  @Test public void favoritesAndSettingsPersist(){Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();Uri u=Uri.parse("content://media/external/video/media/987654");if(ProPrefs.favorite(c,u))ProPrefs.toggle(c,u);assertTrue(ProPrefs.toggle(c,u));assertTrue(ProPrefs.favorite(c,u));assertFalse(ProPrefs.toggle(c,u));assertFalse(ProPrefs.favorite(c,u));ProPrefs.get(c).edit().putInt("seek",2).commit();assertEquals(2,ProPrefs.number(c,"seek",1));ProPrefs.get(c).edit().remove("seek").commit();}

@@ -41,6 +41,7 @@ import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Locale;
 
+@androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public class MainActivity extends Activity {
     private static final int BG=Ui.BLACK, PANEL=Ui.PANEL, INK=Ui.WHITE, ACCENT=Ui.BLUE;
     private static final int OPEN=101, SUBTITLE=102;
