@@ -97,7 +97,7 @@ import java.util.concurrent.*;
  try{manager.notify(COMPAT_ID,b.build());}catch(RuntimeException e){android.util.Log.w("XPlayer","Compatibility notification unavailable",e);}
  }
  static String notificationStatus(Context c){NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);if(!nm.areNotificationsEnabled())return "App notifications: blocked";String status="App notifications: enabled";if(Build.VERSION.SDK_INT>=26){NotificationChannel a=nm.getNotificationChannel(CHANNEL),b=nm.getNotificationChannel(COMPAT_CHANNEL);status+="\nMedia channel: "+(a==null?"created at first playback":a.getImportance()==NotificationManager.IMPORTANCE_NONE?"blocked":"enabled")+"\nCompatibility channel: "+(b==null?"created at first playback":b.getImportance()==NotificationManager.IMPORTANCE_NONE?"blocked":"enabled");}boolean primary=false,compat=false;for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications()){if(x.getId()==ID)primary=true;if(x.getId()==COMPAT_ID||x.getId()==BackgroundService.BACKGROUND_COMPAT_ID)compat=true;}return status+"\nMedia notification posted: "+primary+"\nCompatibility notification posted: "+compat+"\nForeground service: "+MediaNotificationService.foreground;}
- private void publish(){if(released)return;try{publishMediaStyle();published=true;}catch(Exception e){android.util.Log.w("XPlayer","Media notification unavailable",e);}
+ private void publish(){if(released)return;try{if(!MediaNotificationService.refresh(this))publishMediaStyle();published=true;}catch(Exception e){android.util.Log.w("XPlayer","Media notification unavailable",e);}
  }
  boolean isPublished(){return published&&!released&&session.isActive();}
  MediaSession.Token token(){return session.getSessionToken();}

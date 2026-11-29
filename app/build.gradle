@@ -7,8 +7,8 @@ android {
   minSdk = 24
   if (project.hasProperty('phoneAbi')) { ndk { abiFilters project.property('phoneAbi').toString() } }
   targetSdk = 34
-  versionCode = 14
-  versionName = '4.0-refinement-candidate'
+  versionCode = 15
+  versionName = '4.0-media-intelligence-candidate'
   testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
  }
  signingConfigs { debug { enableV1Signing = true; enableV2Signing = true; enableV3Signing = true; if (System.getenv('XPLAYER_KEYSTORE') != null) { storeFile = file(System.getenv('XPLAYER_KEYSTORE')); storePassword = System.getenv('XPLAYER_KEYSTORE_PASSWORD'); keyAlias = System.getenv('XPLAYER_KEY_ALIAS'); keyPassword = System.getenv('XPLAYER_KEY_PASSWORD') } } }
