@@ -3,22 +3,24 @@ android {
  namespace = 'com.xplayer.lite'
  compileSdk = 36
  defaultConfig {
-  applicationId = 'com.xplayer.pro.finalfix'
+  applicationId = 'com.xplayer.pro.ultimate'
   minSdk = 24
   if (project.hasProperty('phoneAbi')) { ndk { abiFilters project.property('phoneAbi').toString() } }
   targetSdk = 34
-  versionCode = 13
+  versionCode = 14
   versionName = '4.0-refinement-candidate'
   testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
  }
- packaging { jniLibs { pickFirsts += ['**/libc++_shared.so'] } }
+ signingConfigs { debug { enableV1Signing = true; enableV2Signing = true; enableV3Signing = true; if (System.getenv('XPLAYER_KEYSTORE') != null) { storeFile = file(System.getenv('XPLAYER_KEYSTORE')); storePassword = System.getenv('XPLAYER_KEYSTORE_PASSWORD'); keyAlias = System.getenv('XPLAYER_KEY_ALIAS'); keyPassword = System.getenv('XPLAYER_KEY_PASSWORD') } } }
+ bundle { language { enableSplit = false } }
+ packaging { jniLibs { useLegacyPackaging = true; pickFirsts += ['**/libc++_shared.so'] } }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 dependencies {
  implementation 'androidx.media3:media3-exoplayer:1.5.1'
  implementation 'androidx.media3:media3-ui:1.5.1'
  implementation 'androidx.media3:media3-session:1.5.1'
- implementation 'org.videolan.android:libvlc-all:3.7.8'
+ implementation 'org.videolan.android:libvlc-all:3.6.1'
  implementation 'dev.ffmpegkit-maintained:ffmpeg-kit-audio:8.1.9'
  implementation 'com.arthenica:smart-exception-java:0.2.1'
  implementation 'androidx.media3:media3-transformer:1.5.1'

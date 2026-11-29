@@ -23,6 +23,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.13'
+      - name: Configure protected signing key when available
+        env:
+          SIGNING_KEY_B64: ${{ secrets.XPLAYER_KEYSTORE_B64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.XPLAYER_KEYSTORE_PASSWORD }}
+          SIGNING_ALIAS: ${{ secrets.XPLAYER_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.XPLAYER_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$SIGNING_KEY_B64" ]; then
+            test -n "$SIGNING_STORE_PASSWORD" && test -n "$SIGNING_ALIAS" && test -n "$SIGNING_KEY_PASSWORD"
+            printf '%s' "$SIGNING_KEY_B64" | base64 -d > "$RUNNER_TEMP/xplayer-signing.jks"
+            chmod 600 "$RUNNER_TEMP/xplayer-signing.jks"
+            {
+              echo "XPLAYER_KEYSTORE=$RUNNER_TEMP/xplayer-signing.jks"
+              echo "XPLAYER_KEYSTORE_PASSWORD=$SIGNING_STORE_PASSWORD"
+              echo "XPLAYER_KEY_ALIAS=$SIGNING_ALIAS"
+              echo "XPLAYER_KEY_PASSWORD=$SIGNING_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+          else
+            echo 'Protected signing key not configured; test builds only.'
+          fi
       - name: Create synthetic media test files
         run: |
           set -e
@@ -62,7 +83,7 @@ jobs:
           unzip -tq "$APK"
           "$BT/apksigner" verify --verbose --print-certs "$APK"
           "$BT/aapt" dump badging "$APK" | tee apk-info.txt
-          grep -F "package: name='com.xplayer.pro.finalfix'" apk-info.txt
+          grep -F "package: name='com.xplayer.pro.ultimate'" apk-info.txt
           grep -F "sdkVersion:'24'" apk-info.txt
           mkdir -p candidate
           cp "$APK" candidate/XPlayer-Pro.apk
@@ -86,7 +107,10 @@ jobs:
           "$BT/apksigner" verify --print-certs phone/XPlayer-Pro-ARM64.apk > phone/certificate.txt
           "$BT/apksigner" verify --print-certs candidate/XPlayer-Pro.apk > candidate/certificate.txt
           diff <(grep "certificate SHA-256 digest:" phone/certificate.txt) <(grep "certificate SHA-256 digest:" candidate/certificate.txt)
-          sha256sum phone/*.apk
+          unzip -tq phone/XPlayer-Pro-ARM64.apk
+          "$BT/zipalign" -c -v 4 phone/XPlayer-Pro-ARM64.apk
+          "$BT/apksigner" verify --min-sdk-version 24 --verbose phone/XPlayer-Pro-ARM64.apk
+          (cd phone && sha256sum XPlayer-Pro-ARM64.apk > SHA256SUMS && sha256sum -c SHA256SUMS && stat -c "%n %s bytes" XPlayer-Pro-ARM64.apk)
           ls -lh phone/*.apk
       - uses: actions/upload-artifact@v6
         with:
@@ -124,10 +148,10 @@ jobs:
           mkdir -p evidence
           adb install -g candidate/XPlayer-Pro.apk
           adb install -t candidate/test.apk
-          adb shell am instrument -w -r com.xplayer.pro.finalfix.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/instrumentation.txt
+          adb shell am instrument -w -r com.xplayer.pro.ultimate.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/instrumentation.txt
           adb logcat -d -s XPlayerTest:I AndroidRuntime:E > evidence/playback-log.txt
           cat evidence/playback-log.txt
-          for image in library view-sort settings about player player-tools player-landscape media-notification folder-metadata; do adb exec-out run-as com.xplayer.pro.finalfix cat files/ui-evidence/$image.png > evidence/$image.png; done
+          for image in library view-sort settings about player player-tools player-landscape media-notification folder-metadata; do adb exec-out run-as com.xplayer.pro.ultimate cat files/ui-evidence/$image.png > evidence/$image.png; done
           grep -E 'OK \(30 tests\)' evidence/instrumentation.txt
           if grep -E 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi
           EOF
@@ -148,6 +172,8 @@ jobs:
           if-no-files-found: warn
   publish-tested:
     needs: [build, test]
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -169,3 +195,11 @@ jobs:
           name: XPlayer-Pro-4.0-REFINEMENT-CANDIDATE-ARM64-DEVICE-TEST-REQUIRED
           path: phone/XPlayer-Pro-ARM64.apk
           if-no-files-found: error
+      - name: Verify downloaded ARM64 artifact and publish direct test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd phone && sha256sum -c SHA256SUMS && unzip -tq XPlayer-Pro-ARM64.apk)
+          TAG="xplayer-4.0-tested-${GITHUB_RUN_ID}"
+          gh release create "$TAG" phone/XPlayer-Pro-ARM64.apk phone/SHA256SUMS candidate/XPlayer-Pro.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "X Player Pro 4.0 tested candidate" --notes "Universal APK passed CI tests. ARM64 package verified for integrity and signature; physical phone testing required. Installs alongside 3.3.3-finalfix. Not a final release."
