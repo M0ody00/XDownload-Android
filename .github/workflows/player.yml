@@ -152,7 +152,7 @@ jobs:
           adb logcat -d -s XPlayerTest:I AndroidRuntime:E > evidence/playback-log.txt
           cat evidence/playback-log.txt
           for image in library view-sort settings about player player-tools player-landscape media-notification folder-metadata; do adb exec-out run-as com.xplayer.pro.ultimate cat files/ui-evidence/$image.png > evidence/$image.png; done
-          grep -E 'OK \(33 tests\)' evidence/instrumentation.txt
+          grep -E 'OK \(34 tests\)' evidence/instrumentation.txt
           if grep -E 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi
           EOF
       - uses: reactivecircus/android-emulator-runner@v2
@@ -197,9 +197,13 @@ jobs:
           if-no-files-found: error
       - name: Verify downloaded ARM64 artifact and publish direct test APK
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.XPLAYER_RELEASE_TOKEN }}
         run: |
           set -euo pipefail
           (cd phone && sha256sum -c SHA256SUMS && unzip -tq XPlayer-Pro-ARM64.apk)
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::Direct public release requires XPLAYER_RELEASE_TOKEN with repository Contents write access. Verified tested artifacts are available; public release not published."
+            exit 0
+          fi
           TAG="xplayer-4.0-tested-${GITHUB_RUN_ID}"
           gh release create "$TAG" phone/XPlayer-Pro-ARM64.apk phone/SHA256SUMS candidate/XPlayer-Pro.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "X Player Pro 4.0 tested candidate" --notes "Universal APK passed CI tests. ARM64 package verified for integrity and signature; physical phone testing required. Installs alongside 3.3.3-finalfix. Not a final release."
