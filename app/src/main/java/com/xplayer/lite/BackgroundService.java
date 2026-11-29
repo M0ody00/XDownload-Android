@@ -18,6 +18,7 @@ public class BackgroundService extends MediaSessionService {
  static void cancelOffer(long token,ExoPlayer player){if(token==offerId&&offered==player)offered=null;}
  static ExoPlayer available(){return offered!=null?offered:active;}
  static boolean foregroundForTest(){return owner!=null&&owner.isPlaybackOngoing();}
+ static void taskRemovedForTest(){if(owner!=null)owner.onTaskRemoved(new Intent());}
  static ExoPlayer takeBack(Context context){ExoPlayer player=available();if(player==null)return null;offered=null;offerId++;if(owner!=null&&owner.session!=null&&owner.session.getPlayer()==player){owner.detachPlayer();owner.stopSelf();}else context.stopService(new Intent(context,BackgroundService.class));return player;}
  private void detachPlayer(){if(session==null)return;Player old=session.getPlayer();if(serviceListener!=null)old.removeListener(serviceListener);if(isSessionAdded(session))removeSession(session);session.release();session=null;active=null;if(profileFx!=null){profileFx.release();profileFx=null;}((android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(BACKGROUND_COMPAT_ID);compatPosted=false;}
 
